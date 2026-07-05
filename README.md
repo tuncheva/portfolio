@@ -1,0 +1,48 @@
+# Tina Tuncheva — Cosmic Portfolio
+
+A scroll-driven journey through deep space: education → internship → junior developer,
+with six GitHub projects as constellation waypoints.
+
+## Stack
+
+- **Next.js** (App Router) + **TypeScript**
+- **Tailwind CSS v4** (palette defined in `src/app/globals.css` under `@theme`)
+- **GSAP + ScrollTrigger** — pinned project chapters, constellation line-drawing, timeline river
+- **Framer Motion** — hero, milestones, skills map, contact micro-interactions
+- **React Three Fiber** — GPU starfield with scroll parallax (2D canvas fallback when WebGL is unavailable)
+
+## Run it
+
+```bash
+pnpm install
+pnpm dev
+```
+
+## Edit your content (no code archaeology needed)
+
+| What                     | Where                                        |
+| ------------------------ | -------------------------------------------- |
+| Name, tagline, email, CV | `src/data/site.ts`                           |
+| Timeline & projects      | `src/data/timeline.ts`                       |
+| Skills map               | `src/data/skills.ts`                         |
+| About page (bio, photo, passions) | `src/data/about.ts` + `src/data/site.ts` (`portrait`) |
+| Colors                   | `src/app/globals.css` (`@theme` block)       |
+| Constellation drawings   | `src/components/timeline/constellations/`    |
+
+## Your photo
+
+The About page shows `public/images/portrait.svg` (a placeholder). Drop your
+real photo into `public/images/` and point `portrait` in `src/data/site.ts`
+at it (e.g. `/images/portrait.jpg`). Square images look best.
+
+## CV placeholder
+
+A generated placeholder lives at `public/cv/tina-tuncheva-cv.pdf` so the
+Download CV buttons never 404 — replace it with your real CV (same filename).
+
+## Accessibility & performance
+
+- `prefers-reduced-motion` disables pinning, twinkling, shooting stars and the
+  cursor trail; content appears with gentle fades instead.
+- Particle counts scale down automatically on small screens / low-memory devices.
+- The comet cursor only runs on fine-pointer (mouse) devices.
