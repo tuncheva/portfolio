@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { designs } from "@/data/designs";
 import type { Accent, DesignItem } from "@/lib/types";
+import { asset } from "@/lib/asset";
 
 const accentChip: Record<Accent, string> = {
   coral: "border-coral/30 bg-coral/10 text-coral",
@@ -98,7 +99,7 @@ export default function DesignCarousel({ onOpen }: Props) {
                 className="block cursor-pointer"
               >
                 <img
-                  src={cover.src}
+                  src={asset(cover.src)}
                   alt={cover.alt}
                   width={cover.width}
                   height={cover.height}

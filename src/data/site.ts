@@ -1,3 +1,5 @@
+import { asset } from "@/lib/asset";
+
 export const site = {
   name: "Tina Tuncheva",
   role: "Junior Developer",
@@ -11,6 +13,6 @@ export const site = {
   workGithub: "https://github.com/tuncheva",
   workGithubHandle: "tuncheva",
   linkedin: "https://www.linkedin.com/in/tina-tuncheva-a768ba41b/",
-  cvPath: "/cv/tina-tuncheva-cv.pdf",
+  cvPath: asset("/cv/tina-tuncheva-cv.pdf"),
   portrait: "/images/tina.jpeg",
 } as const;

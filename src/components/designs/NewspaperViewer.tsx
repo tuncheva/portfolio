@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import type { DesignNewspaper } from "@/lib/types";
+import { asset } from "@/lib/asset";
 import { useViewerChrome } from "./viewerChrome";
 
 interface Props {
@@ -68,7 +69,7 @@ export default function NewspaperViewer({ item, onClose }: Props) {
           <motion.img
             key={current.src}
             custom={direction}
-            src={current.src}
+            src={asset(current.src)}
             alt={current.alt}
             width={current.width}
             height={current.height}

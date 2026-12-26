@@ -3,6 +3,7 @@
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import type { DesignImage } from "@/lib/types";
+import { asset } from "@/lib/asset";
 import { useViewerChrome } from "./viewerChrome";
 
 interface Props {
@@ -66,7 +67,7 @@ export default function Lightbox({
         <AnimatePresence mode="wait">
           <motion.img
             key={image.src}
-            src={image.src}
+            src={asset(image.src)}
             alt={image.alt}
             width={image.width}
             height={image.height}

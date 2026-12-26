@@ -48,3 +48,7 @@ Download CV buttons never 404 — replace it with your real CV (same filename).
   cursor trail; content appears with gentle fades instead.
 - Particle counts scale down automatically on small screens / low-memory devices.
 - The comet cursor only runs on fine-pointer (mouse) devices.
+
+## Publishing
+
+Every push to `dev` publishes the site to https://tuncheva.github.io/portfolio/ through `.github/workflows/pages.yml`. GitHub Pages serves plain files, so that build exports the site and `scripts/pages-images.mjs` adds the smaller copies of the photos. Without `PAGES_BASE_PATH` the project builds as a regular Next.js app.
