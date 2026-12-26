@@ -104,7 +104,7 @@ export const timeline: TimelineEntry[] = [
     description:
       "A straightforward linear algebra utility for matrix operations, built for learning, experimentation, and fast computation.",
     tech: ["Linear Algebra", "Matrix Ops"],
-    github: "https://github.com/t1nat/matrix-calculator",
+    github: "https://github.com/tuncheva/matrix-calculator",
     constellation: "matrix",
     accent: "sun",
   },
