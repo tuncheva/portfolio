@@ -39,7 +39,7 @@ export default function ContactTransmission() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.6 }}
         transition={{ duration: 0.7, ease: "easeOut", delay: 0.15 }}
-        className="mt-12 flex flex-wrap items-center justify-center gap-4"
+        className="mt-12 flex flex-wrap items-center justify-center gap-4 px-4"
       >
         <a
           href={`mailto:${site.email}`}
@@ -61,6 +61,14 @@ export default function ContactTransmission() {
           className="rounded-full border border-coral/50 px-6 py-2.5 font-display text-sm font-semibold text-coral transition hover:border-coral hover:glow-coral"
         >
           Download CV
+        </a>
+        <a
+          href={site.cvPathBg}
+          hrefLang="bg"
+          download
+          className="rounded-full border border-coral/50 px-6 py-2.5 font-display text-sm font-semibold text-coral transition hover:border-coral hover:glow-coral"
+        >
+          CV in Bulgarian
         </a>
       </motion.div>
 

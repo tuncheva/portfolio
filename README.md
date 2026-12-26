@@ -37,10 +37,11 @@ The About page shows `public/images/portrait.svg` (a placeholder). Drop your
 real photo into `public/images/` and point `portrait` in `src/data/site.ts`
 at it (e.g. `/images/portrait.jpg`). Square images look best.
 
-## CV placeholder
+## CV
 
-A generated placeholder lives at `public/cv/tina-tuncheva-cv.pdf` so the
-Download CV buttons never 404 — replace it with your real CV (same filename).
+The CV links download `public/cv/tina-tuncheva-cv.pdf` (English) and
+`public/cv/tina-tuncheva-cv-bg.pdf` (Bulgarian). To update a CV, replace its
+PDF and keep the filename.
 
 ## Accessibility & performance
 

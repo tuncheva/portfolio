@@ -12,5 +12,6 @@ export const site = {
   githubHandle: "tuncheva",
   linkedin: "https://www.linkedin.com/in/tina-tuncheva-a768ba41b/",
   cvPath: asset("/cv/tina-tuncheva-cv.pdf"),
+  cvPathBg: asset("/cv/tina-tuncheva-cv-bg.pdf"),
   portrait: "/images/tina.jpeg",
 } as const;

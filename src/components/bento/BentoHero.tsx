@@ -40,6 +40,11 @@ const PROFILES = [
   { label: "LinkedIn", href: site.linkedin },
 ];
 
+const CVS = [
+  { label: "CV", href: site.cvPath, lang: "en" },
+  { label: "CV in Bulgarian", href: site.cvPathBg, lang: "bg" },
+];
+
 const quietLink =
   "rounded-sm text-sm text-stardust/75 transition hover:text-white";
 
@@ -299,15 +304,18 @@ export default function BentoHero() {
                 </a>
               </li>
             ))}
-            <li data-rise>
-              <a
-                href={site.cvPath}
-                download
-                className={`${quietLink} inline-flex min-h-8 items-center`}
-              >
-                CV
-              </a>
-            </li>
+            {CVS.map((cv) => (
+              <li key={cv.lang} data-rise>
+                <a
+                  href={cv.href}
+                  hrefLang={cv.lang}
+                  download
+                  className={`${quietLink} inline-flex min-h-8 items-center`}
+                >
+                  {cv.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </BentoTile>
       </div>
