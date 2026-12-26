@@ -47,7 +47,7 @@ export default function DesignGalaxy() {
           >
             ←
           </span>
-          Back to the home galaxy
+          Home galaxy
         </WarpLink>
       </motion.div>
 
@@ -76,7 +76,7 @@ export default function DesignGalaxy() {
           className="mt-24 flex flex-wrap items-center justify-center gap-4"
         >
           <WarpLink
-            href="/"
+            href="/#journey"
             className="rounded-full bg-coral px-7 py-3 font-display text-sm font-semibold text-void transition hover:brightness-110 hover:glow-coral"
           >
             Return to the Journey

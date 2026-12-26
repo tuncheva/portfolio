@@ -4,7 +4,8 @@ export type ConstellationId =
   | "anomalies"
   | "matrix"
   | "hand"
-  | "face";
+  | "face"
+  | "lifefi";
 
 export type Accent = "coral" | "denim" | "sun";
 
@@ -21,6 +22,42 @@ export interface ProjectEntry {
   /** Optional competition/award note shown quietly on the card. */
   award?: string;
 }
+
+/** A screenshot or photo with its intrinsic pixel size. */
+export interface Shot {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+export interface GalaxyFeature {
+  title: string;
+  text: string;
+}
+
+/** What a project's own galaxy page adds on top of its timeline entry. */
+export interface GalaxyDetails {
+  /** Two or three words shown next to the name on the start screen. */
+  field: string;
+  headline: string;
+  overview: string;
+  features: GalaxyFeature[];
+  /** The galaxy's own light — stars, buttons and glow. */
+  tint: string;
+  /** Spiral parameters; every project gets a different galaxy. */
+  shape: GalaxyShape;
+  live?: string;
+  shots?: Shot[];
+}
+
+export interface GalaxyShape {
+  seed: number;
+  arms: number;
+  twist: number;
+}
+
+export type ProjectGalaxy = ProjectEntry & GalaxyDetails;
 
 export interface MilestoneEntry {
   kind: "milestone";
@@ -42,7 +79,7 @@ export interface AchievementEntry {
   period: string;
   description: string;
   repo?: string;
-  photo?: string;
+  photo?: Omit<Shot, "alt">;
 }
 
 export interface GatewayEntry {

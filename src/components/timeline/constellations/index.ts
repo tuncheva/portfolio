@@ -6,6 +6,7 @@ import AnomaliesConstellation from "./AnomaliesConstellation";
 import MatrixConstellation from "./MatrixConstellation";
 import HandConstellation from "./HandConstellation";
 import FaceConstellation from "./FaceConstellation";
+import LifeFiConstellation from "./LifeFiConstellation";
 
 export const constellations: Record<
   ConstellationId,
@@ -17,4 +18,5 @@ export const constellations: Record<
   matrix: MatrixConstellation,
   hand: HandConstellation,
   face: FaceConstellation,
+  lifefi: LifeFiConstellation,
 };

@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import type { Accent, ProjectEntry } from "@/lib/types";
 import { palette } from "@/lib/palette";
+import { galaxyHref, getGalaxy } from "@/data/galaxies";
+import WarpLink from "@/components/ui/WarpLink";
 import { constellations } from "./constellations";
 
 const accentChip: Record<Accent, string> = {
@@ -32,6 +34,7 @@ interface Props {
 export default function ProjectChapter({ project, flip }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
   const Constellation = constellations[project.constellation];
+  const galaxy = getGalaxy(project.id);
 
   useGSAP(
     () => {
@@ -223,21 +226,32 @@ export default function ProjectChapter({ project, flip }: Props) {
               </li>
             ))}
           </ul>
-          <a
-            data-card-el
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group mt-7 inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-display text-sm font-semibold text-void transition hover:brightness-110 hover:glow-coral"
-          >
-            View on GitHub
-            <span
-              aria-hidden="true"
-              className="transition-transform group-hover:translate-x-1"
+          <div data-card-el className="mt-7 flex flex-wrap items-center gap-3">
+            {galaxy && (
+              <WarpLink
+                href={galaxyHref(project.id)}
+                intensity="far"
+                dive={{ tint: galaxy.tint }}
+                className="group inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-display text-sm font-semibold text-void transition hover:brightness-110 hover:glow-coral"
+              >
+                Enter its galaxy
+                <span
+                  aria-hidden="true"
+                  className="transition-transform group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </WarpLink>
+            )}
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-denim/50 px-5 py-2.5 font-display text-sm font-semibold text-denim transition hover:border-denim hover:glow-denim"
             >
-              →
-            </span>
-          </a>
+              GitHub
+            </a>
+          </div>
         </div>
       </div>
     </section>

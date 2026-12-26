@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import type { AchievementEntry } from "@/lib/types";
 
@@ -39,10 +40,13 @@ export default function AchievementNode({
           }`}
         >
           {achievement.photo && (
-            <img
-              src={achievement.photo}
+            <Image
+              src={achievement.photo.src}
+              width={achievement.photo.width}
+              height={achievement.photo.height}
+              sizes="240px"
               alt={`${achievement.title} — ${achievement.placement}`}
-              className="mx-auto w-full max-w-[240px] rounded-xl border border-void-line object-cover md:max-w-none"
+              className="mx-auto h-auto w-full max-w-[240px] rounded-xl border border-void-line object-cover md:max-w-none"
             />
           )}
 

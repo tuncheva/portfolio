@@ -10,8 +10,19 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { gsap } from "@/lib/gsap";
-import { makeStreaks, drawWarp, type WarpStreak } from "@/lib/warp";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import {
+  forgetScroll,
+  markTraversal,
+  rememberScroll,
+  returnPosition,
+} from "@/lib/scrollMemory";
+import {
+  makeStreaks,
+  drawWarp,
+  type WarpPoint,
+  type WarpStreak,
+} from "@/lib/warp";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 export type WarpIntensity = "standard" | "far";
@@ -28,9 +39,17 @@ const WARP_PRESETS = {
 
 type WarpPreset = (typeof WARP_PRESETS)[WarpIntensity];
 
+export interface WarpOptions {
+  intensity?: WarpIntensity;
+  /** Screen point the jump opens from, e.g. where the visitor clicked. */
+  origin?: WarpPoint;
+  /** Colour of the galaxy the jump leads to. */
+  tint?: string;
+}
+
 interface WarpApi {
   /** Navigate to an internal route through a hyperspace jump. */
-  warpTo: (href: string, opts?: { intensity?: WarpIntensity }) => void;
+  warpTo: (href: string, opts?: WarpOptions) => void;
 }
 
 const WarpContext = createContext<WarpApi>({ warpTo: () => {} });
@@ -59,18 +78,21 @@ export function WarpTransitionProvider({ children }: { children: ReactNode }) {
   const presetRef = useRef<WarpPreset>(WARP_PRESETS.standard);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const failsafeRef = useRef(0);
+  const originRef = useRef<WarpPoint | null>(null);
 
   const draw = useCallback(() => {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx || !streaksRef.current) return;
-    drawWarp(
-      ctx,
-      streaksRef.current,
-      progressRef.current.value,
-      window.innerWidth,
-      window.innerHeight,
-      presetRef.current.stretch,
-    );
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const progress = progressRef.current.value;
+    const origin = originRef.current ?? { x: w / 2, y: h / 2 };
+    // The vanishing point glides from the click to the middle of the screen.
+    const glide = Math.min(progress * 1.6, 1);
+    drawWarp(ctx, streaksRef.current, progress, w, h, presetRef.current.stretch, {
+      x: origin.x + (w / 2 - origin.x) * glide,
+      y: origin.y + (h / 2 - origin.y) * glide,
+    });
   }, []);
 
   const reset = useCallback(() => {
@@ -83,13 +105,19 @@ export function WarpTransitionProvider({ children }: { children: ReactNode }) {
     progressRef.current.value = 0;
     presetRef.current = WARP_PRESETS.standard;
     if (overlayRef.current) {
-      gsap.set(overlayRef.current, { autoAlpha: 0, pointerEvents: "none" });
+      gsap.set(overlayRef.current, {
+        autoAlpha: 0,
+        pointerEvents: "none",
+        clearProps: "clipPath",
+      });
     }
+    originRef.current = null;
   }, []);
 
   const warpTo = useCallback(
-    (href: string, opts?: { intensity?: WarpIntensity }) => {
+    (href: string, opts?: WarpOptions) => {
       if (href === pathname || phaseRef.current !== "idle") return;
+      rememberScroll(pathname);
       const overlay = overlayRef.current;
       if (!overlay) {
         router.push(href);
@@ -99,6 +127,7 @@ export function WarpTransitionProvider({ children }: { children: ReactNode }) {
       const preset = WARP_PRESETS[opts?.intensity ?? "standard"];
       presetRef.current = preset;
       phaseRef.current = "leaving";
+      originRef.current = opts?.origin ?? null;
       // GSAP's ticker (like rAF) freezes in hidden tabs, so tween callbacks
       // may never fire. Whatever happens, finish the jump and never leave
       // the site stuck behind the overlay. Armed before any GSAP call.
@@ -130,11 +159,31 @@ export function WarpTransitionProvider({ children }: { children: ReactNode }) {
       streaksRef.current = makeStreaks(
         preset.streaks,
         Math.hypot(window.innerWidth / 2, window.innerHeight / 2),
+        opts?.tint,
       );
       draw();
 
       gsap.set(overlay, { pointerEvents: "auto" });
-      gsap.to(overlay, { autoAlpha: 1, duration: 0.2, ease: "none" });
+      if (opts?.origin) {
+        // Space opens as a circle from the point that was clicked.
+        const { x, y } = opts.origin;
+        const radius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y),
+        );
+        gsap.set(overlay, { autoAlpha: 1 });
+        gsap.fromTo(
+          overlay,
+          { clipPath: `circle(0px at ${x}px ${y}px)` },
+          {
+            clipPath: `circle(${radius}px at ${x}px ${y}px)`,
+            duration: 0.55,
+            ease: "power2.in",
+          },
+        );
+      } else {
+        gsap.to(overlay, { autoAlpha: 1, duration: 0.2, ease: "none" });
+      }
       tlRef.current = gsap
         .timeline()
         .to(progressRef.current, {
@@ -149,6 +198,31 @@ export function WarpTransitionProvider({ children }: { children: ReactNode }) {
     },
     [pathname, reducedMotion, router, draw, reset],
   );
+
+  useEffect(() => {
+    window.addEventListener("popstate", markTraversal);
+    return () => window.removeEventListener("popstate", markTraversal);
+  }, []);
+
+  // Back/forward returns to the spot the visitor left from; a #section in the
+  // address goes to that section. Both need the pinned chapters in place, as
+  // they add several screens to the page's height. Waiting a frame lets the new
+  // page finish mounting (Strict Mode mounts it twice, dropping the pins between).
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const remembered = returnPosition(pathname);
+      const section = document.getElementById(window.location.hash.slice(1));
+      forgetScroll(pathname);
+      if (!remembered && !section) return;
+
+      ScrollTrigger.refresh();
+      const top =
+        remembered ||
+        (section ? section.getBoundingClientRect().top + window.scrollY : 0);
+      window.scrollTo({ top, behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
 
   // Once the route flips, keep the outward streak as the only warp pass
   // and just fade the overlay away instead of replaying the stars in reverse.

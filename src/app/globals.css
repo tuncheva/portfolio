@@ -77,6 +77,52 @@
     0 16px 40px -20px rgba(0, 0, 0, 0.65);
 }
 
+/* ── Bento tile ───────────────────────────────────────────
+   Dark glass in front of the stars. The ::after is a 1px rim
+   that lights up under the cursor; BentoTile feeds it --mx/--my.
+   In the components layer so utilities can override it. ─── */
+@layer components {
+  .bento-tile {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: linear-gradient(
+      165deg,
+      rgba(33, 23, 17, 0.9) 0%,
+      rgba(17, 11, 8, 0.8) 100%
+    );
+    box-shadow:
+      inset 0 0 0 1px rgba(248, 176, 125, 0.13),
+      0 18px 44px -24px rgba(0, 0, 0, 0.8);
+  }
+
+  .bento-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 226, 180, 0.95),
+      rgba(255, 150, 66, 0.35) 45%,
+      transparent 75%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 0.35s;
+    pointer-events: none;
+  }
+
+  .bento-tile:hover::after,
+  .bento-tile:focus-within::after {
+    opacity: 1;
+  }
+}
+
 /* ── Glow utilities ───────────────────────────────────── */
 @utility glow-sun {
   filter: drop-shadow(0 0 6px rgba(244, 210, 122, 0.9))

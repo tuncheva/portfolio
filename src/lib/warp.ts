@@ -12,15 +12,22 @@ export interface WarpStreak {
   color: string;
 }
 
+export interface WarpPoint {
+  x: number;
+  y: number;
+}
+
 const STREAK_COLORS = ["#ffffff", palette.sun, palette.denim, "#ffffff", "#ffffff"];
 
-export function makeStreaks(count: number, maxR: number): WarpStreak[] {
+/** Pass `tint` to colour the jump like the galaxy it leads to. */
+export function makeStreaks(count: number, maxR: number, tint?: string): WarpStreak[] {
+  const colors = tint ? ["#ffffff", tint, tint, "#ffffff", palette.sun] : STREAK_COLORS;
   return Array.from({ length: count }, () => ({
     angle: Math.random() * Math.PI * 2,
     dist: 20 + Math.random() * maxR * 0.5,
     speed: 0.4 + Math.random() * 0.9,
     width: 0.6 + Math.random() * 1.6,
-    color: STREAK_COLORS[Math.floor(Math.random() * STREAK_COLORS.length)],
+    color: colors[Math.floor(Math.random() * colors.length)],
   }));
 }
 
@@ -28,6 +35,7 @@ export function makeStreaks(count: number, maxR: number): WarpStreak[] {
  * Draw one frame. `warp` runs 0 (still stars) → 1 (full hyperspace).
  * `stretch` scales streak travel and length — >1 reads as a longer,
  * faster jump (used by the far-warp to another galaxy).
+ * `center` is the vanishing point; it defaults to the middle of the screen.
  */
 export function drawWarp(
   ctx: CanvasRenderingContext2D,
@@ -36,10 +44,10 @@ export function drawWarp(
   w: number,
   h: number,
   stretch = 1,
+  center: WarpPoint = { x: w / 2, y: h / 2 },
 ): void {
-  const cx = w / 2;
-  const cy = h / 2;
-  const maxR = Math.hypot(cx, cy);
+  const { x: cx, y: cy } = center;
+  const maxR = Math.hypot(w / 2, h / 2);
 
   ctx.clearRect(0, 0, w, h);
   for (const s of streaks) {

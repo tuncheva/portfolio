@@ -1,4 +1,4 @@
-import Hero from "@/components/sections/Hero";
+import BentoHero from "@/components/bento/BentoHero";
 import CosmicTimeline from "@/components/timeline/CosmicTimeline";
 import SkillsConstellation from "@/components/sections/SkillsConstellation";
 import ContactTransmission from "@/components/sections/ContactTransmission";
@@ -6,7 +6,7 @@ import ContactTransmission from "@/components/sections/ContactTransmission";
 export default function Home() {
   return (
     <main>
-      <Hero />
+      <BentoHero />
       <CosmicTimeline />
       <SkillsConstellation />
       <ContactTransmission />
