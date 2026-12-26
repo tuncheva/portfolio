@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import { motion, type Variants } from "framer-motion";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { about } from "@/data/about";
@@ -111,10 +112,12 @@ export default function AboutContent() {
               }}
               aria-hidden="true"
             />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={site.portrait}
               alt={`Portrait of ${site.name}`}
+              width={600}
+              height={800}
+              sizes="300px"
               className="relative h-full w-full rounded-full border-2 border-void-line object-cover object-[50%_28%]"
             />
           </div>

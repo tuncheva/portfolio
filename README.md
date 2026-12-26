@@ -1,7 +1,8 @@
 # Tina Tuncheva — Cosmic Portfolio
 
-A scroll-driven journey through deep space: education → internship → junior developer,
-with six GitHub projects as constellation waypoints.
+A bento start screen in front of the stars. From it you warp into each project's own
+galaxy, or take the long way: a scroll-driven journey from education to internship to
+junior developer, with every project as a constellation waypoint.
 
 ## Stack
 
@@ -24,6 +25,7 @@ pnpm dev
 | ------------------------ | -------------------------------------------- |
 | Name, tagline, email, CV | `src/data/site.ts`                           |
 | Timeline & projects      | `src/data/timeline.ts`                       |
+| Project galaxies (`/projects/<id>`) | `src/data/galaxies.ts` — text, colour, spiral shape, screenshots |
 | Skills map               | `src/data/skills.ts`                         |
 | About page (bio, photo, passions) | `src/data/about.ts` + `src/data/site.ts` (`portrait`) |
 | Colors                   | `src/app/globals.css` (`@theme` block)       |

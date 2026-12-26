@@ -10,6 +10,7 @@ export const site = {
   githubHandle: "t1nat",
   workGithub: "https://github.com/tuncheva",
   workGithubHandle: "tuncheva",
+  linkedin: "https://www.linkedin.com/in/tina-tuncheva-a768ba41b/",
   cvPath: "/cv/tina-tuncheva-cv.pdf",
   portrait: "/images/tina.jpeg",
 } as const;

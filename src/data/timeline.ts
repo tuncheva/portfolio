@@ -24,7 +24,7 @@ export const timeline: TimelineEntry[] = [
     description:
       "Took second place at the DesignWeekend competition — a sprint of concept, UI, and visual design work.",
     repo: "https://github.com/t1nat/DesignWeekend",
-    photo: "/images/design.jpeg",
+    photo: { src: "/images/design.jpeg", width: 2730, height: 1536 },
   },
   {
     kind: "gateway",
@@ -43,7 +43,7 @@ export const timeline: TimelineEntry[] = [
     name: "KAIROS",
     period: "Nov 2025 – Mar 2026",
     description:
-      "A focused project built around timely, intelligent actions, designed to turn ideas into practical outcomes when they matter most.",
+      "One workspace for coordinating teams, running projects and publishing events, with AI agents that draft changes and wait for your approval.",
     tech: ["Next.js", "TypeScript", "tRPC", "Drizzle ORM"],
     github: "https://github.com/t1nat/KAIROS",
     constellation: "kairos",
@@ -66,7 +66,7 @@ export const timeline: TimelineEntry[] = [
     name: "ITPG-Ambassadors",
     period: "Feb 2026",
     description:
-      "A collaboration-driven repository for ambassador activities, resources, and initiatives that help grow community impact.",
+      "The web app of my school's ambassador program: ambassadors, mentors, student projects and live voting.",
     tech: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS"],
     github: "https://github.com/t1nat/itpg-ambassadors",
     constellation: "ambassadors",
@@ -78,7 +78,7 @@ export const timeline: TimelineEntry[] = [
     name: "HandTrackingProjects",
     period: "Feb 2026",
     description:
-      "A collection of real-time computer vision projects that use hand tracking to create interactive and gesture-based experiences.",
+      "Real-time hand tracking in practice: draw in the air, count fingers and control the volume with a pinch.",
     tech: ["Python", "OpenCV", "MediaPipe"],
     github: "https://github.com/t1nat/HandTrackingProjects",
     constellation: "hand",
@@ -90,7 +90,7 @@ export const timeline: TimelineEntry[] = [
     name: "Facial-Recognition",
     period: "Feb 2026",
     description:
-      "An applied AI project exploring facial recognition workflows for detection, identification, and smart automation use cases.",
+      "A real-time attendance system that recognises faces through a webcam and logs who was there.",
     tech: ["Python", "OpenCV"],
     github: "https://github.com/t1nat/Facial-Recognition",
     constellation: "face",
@@ -117,7 +117,7 @@ export const timeline: TimelineEntry[] = [
     description:
       "Second place at the national IT competition in Blagoevgrad, presenting the KAIROS project.",
     repo: "https://github.com/t1nat/KAIROS",
-    photo: "/images/blagoevgrad.jpeg",
+    photo: { src: "/images/blagoevgrad.jpeg", width: 1500, height: 2000 },
   },
   {
     kind: "project",
@@ -125,7 +125,7 @@ export const timeline: TimelineEntry[] = [
     name: "AnomaliesDetector",
     period: "May 2026",
     description:
-      "A data-focused tool for detecting unusual patterns early, making it easier to catch issues before they escalate.",
+      "Simulates network traffic and catches what does not belong: DDoS behaviour, port scans and unusual packet sizes.",
     tech: ["Python"],
     github: "https://github.com/t1nat/AnomaliesDetector",
     constellation: "anomalies",
@@ -141,5 +141,17 @@ export const timeline: TimelineEntry[] = [
     description:
       "From intern to teammate — building and shipping as part of the Research Metrics crew.",
     status: "Currently working there as a junior developer.",
+  },
+  {
+    kind: "project",
+    id: "life-fi",
+    name: "Life-Fi",
+    period: "Oct – Nov 2026",
+    description:
+      "A team project that senses people through Wi-Fi instead of a camera: an ESP32 reads how the signal bends around a room and turns it into presence and breathing.",
+    tech: ["ESP32", "ESP-IDF", "Python", "Next.js"],
+    github: "https://github.com/tuncheva/Life-Fi",
+    constellation: "lifefi",
+    accent: "denim",
   },
 ];
