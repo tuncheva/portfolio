@@ -11,6 +11,7 @@ import { palette } from "@/lib/palette";
 import type { AchievementEntry } from "@/lib/types";
 import BentoTile from "./BentoTile";
 import GalaxyPicker from "./GalaxyPicker";
+import { Arrow, coverLink } from "./tileLink";
 import { useBentoIntro } from "./useBentoIntro";
 
 const SUN_RAYS = Array.from({ length: 16 }, (_, i) => (i * 360) / 16);
@@ -55,10 +56,6 @@ const SECTIONS = [
   { label: "Skills", href: "#skills" },
   { label: "Contact", href: "#contact" },
 ];
-
-/** Stretches a heading link over its whole tile. */
-const coverLink =
-  "after:absolute after:inset-0 after:z-10 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-sun";
 
 /** The start screen: a bento grid in front of the stars. */
 export default function BentoHero() {
@@ -183,13 +180,7 @@ export default function BentoHero() {
                 className="font-display text-lg font-semibold text-white"
               >
                 <WarpLink href="/about" dive={{}} className={coverLink}>
-                  About me{" "}
-                  <span
-                    aria-hidden="true"
-                    className="inline-block text-coral transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  >
-                    ↗
-                  </span>
+                  About me <Arrow />
                 </WarpLink>
               </h2>
               <p
@@ -199,11 +190,19 @@ export default function BentoHero() {
                 AI student at ITPG Varna and junior developer at {site.company}.
               </p>
             </div>
-            <ul className="space-y-2.5">
+            <ul className="space-y-1.5">
               {awards.map((award) => (
-                <li key={award.id} data-rise className="text-sm leading-snug">
-                  <span className="font-semibold text-sun">{award.placement}</span>
-                  <span className="block text-stardust/75">{award.title}</span>
+                <li
+                  key={award.id}
+                  data-rise
+                  className="grid grid-cols-[auto_1fr] gap-x-2.5 text-sm leading-snug"
+                >
+                  {/* "2nd" on small laptops, where the tile is narrow */}
+                  <span className="font-semibold text-sun">
+                    {award.placement.replace(" place", "")}
+                    <span className="lg:max-xl:sr-only"> place</span>
+                  </span>
+                  <span className="text-stardust/75">{award.short}</span>
                 </li>
               ))}
             </ul>
@@ -231,13 +230,7 @@ export default function BentoHero() {
                 dive={{ tint: palette.nova }}
                 className={coverLink}
               >
-                Design Galaxy{" "}
-                <span
-                  aria-hidden="true"
-                  className="inline-block text-nova transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                >
-                  ↗
-                </span>
+                Design Galaxy <Arrow className="text-nova" />
               </WarpLink>
             </h2>
             <div data-fade className="relative mt-[13%] flex-1" aria-hidden="true">

@@ -1,121 +1,234 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { skills } from "@/data/skills";
-import type { Skill } from "@/lib/types";
-import { palette } from "@/lib/palette";
-import SectionHeading from "@/components/ui/SectionHeading";
+import { getGalaxy, galaxyHref } from "@/data/galaxies";
+import { skillGroups, skills } from "@/data/skills";
+import type { Skill, SkillCategory } from "@/lib/types";
+import BentoHeading from "@/components/bento/BentoHeading";
+import BentoTile from "@/components/bento/BentoTile";
+import { useBentoReveal } from "@/components/bento/useBentoReveal";
+import WarpLink from "@/components/ui/WarpLink";
 
-const categoryColor: Record<Skill["category"], string> = {
-  web: palette.denim,
-  ai: palette.coral,
-  tools: palette.sun,
+/** Borrowed from the project galaxies, so the fields are easy to tell apart. */
+const FIELD_COLOR: Record<SkillCategory, string> = {
+  web: "#7FA6E8",
+  ai: "#FF9642",
+  tools: "#6FC3BC",
 };
 
-const categoryGlow: Record<Skill["category"], string> = {
-  web: "glow-denim",
-  ai: "glow-coral",
-  tools: "glow-sun",
-};
+const byName = new Map(skills.map((skill) => [skill.name, skill]));
 
-const LEGEND: Array<{ label: string; category: Skill["category"] }> = [
-  { label: "Web", category: "web" },
-  { label: "AI / Computer Vision", category: "ai" },
-  { label: "Tools", category: "tools" },
-];
+const lines = skills.flatMap((from) =>
+  (from.links ?? []).flatMap((name) => {
+    const to = byName.get(name);
+    return to ? [{ from, to }] : [];
+  }),
+);
 
-/** The skill map: technologies as an interactive constellation. */
-export default function SkillsConstellation() {
-  const byName = new Map(skills.map((s) => [s.name, s]));
-  // MotionConfig covers transforms, but pathLength is a "drawing" motion —
-  // gate it explicitly for reduced-motion users.
-  const reduceMotion = useReducedMotion();
+/** What the chosen star was used for. */
+function SkillDetails({ skill }: { skill: Skill }) {
+  const projects = (skill.usedIn ?? []).flatMap((id) => getGalaxy(id) ?? []);
 
   return (
-    <section id="skills" className="relative py-28">
-      <SectionHeading
-        eyebrow="Star charts"
-        title="Skills Constellation"
-        sub="The technologies I navigate by — hover a star to see it flare."
-      />
+    <div className="grid gap-x-8 gap-y-2 md:grid-cols-[14rem_1fr]" aria-live="polite">
+      <p
+        className="font-display text-xl leading-tight font-bold"
+        style={{ color: FIELD_COLOR[skill.category] }}
+      >
+        {skill.name}
+      </p>
+      <div className="min-h-21 space-y-1 text-stardust/85">
+        {projects.length > 0 && (
+          <p>
+            Used in{" "}
+            {projects.map((project, i) => (
+              <span key={project.id}>
+                {i > 0 && (i === projects.length - 1 ? " and " : ", ")}
+                <WarpLink
+                  href={galaxyHref(project.id)}
+                  intensity="far"
+                  dive={{ tint: project.tint }}
+                  className="rounded-sm font-semibold text-white underline decoration-white/30 underline-offset-4 transition hover:decoration-white"
+                >
+                  {project.name}
+                </WarpLink>
+              </span>
+            ))}
+            .
+          </p>
+        )}
+        {skill.note && <p>{skill.note}</p>}
+      </div>
+    </div>
+  );
+}
 
-      <div className="relative mx-auto mt-14 aspect-[4/3] w-full max-w-3xl px-6">
-        {/* connection lines */}
+/** The map: pick a star to see where the skill was used. */
+function SkillMap() {
+  const [active, setActive] = useState<Skill>(byName.get("LLM agents") ?? skills[0]);
+  const reduceMotion = useReducedMotion();
+
+  const touches = (line: (typeof lines)[number]) =>
+    line.from === active || line.to === active;
+  const near = new Set([
+    active,
+    ...lines.filter(touches).flatMap((line) => [line.from, line.to]),
+  ]);
+
+  return (
+    <div className="flex h-full flex-col">
+      <motion.div
+        className="relative min-h-[34rem] flex-1"
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, amount: 0.3 }}
+      >
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           className="absolute inset-0 h-full w-full"
           aria-hidden="true"
         >
-          {skills.flatMap((s) =>
-            (s.links ?? []).map((target) => {
-              const t = byName.get(target);
-              if (!t) return null;
-              return (
-                <motion.line
-                  key={`${s.name}-${target}`}
-                  x1={s.x}
-                  y1={s.y}
-                  x2={t.x}
-                  y2={t.y}
-                  stroke={categoryColor[s.category]}
-                  strokeWidth="0.25"
-                  initial={reduceMotion ? { pathLength: 1, opacity: 0 } : { pathLength: 0, opacity: 0 }}
-                  whileInView={{ pathLength: 1, opacity: 0.45 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: reduceMotion ? 0.4 : 1.1, ease: "easeInOut" }}
-                />
-              );
-            }),
-          )}
+          {lines.map((line) => {
+            const { from, to } = line;
+            const end = { x2: to.x, y2: to.y };
+            return (
+              <motion.line
+                key={`${from.name}-${to.name}`}
+                x1={from.x}
+                y1={from.y}
+                stroke={FIELD_COLOR[from.category]}
+                strokeWidth={touches(line) ? 2 : 1}
+                strokeOpacity={touches(line) ? 0.95 : 0.35}
+                vectorEffect="non-scaling-stroke"
+                className="transition-[stroke-opacity,stroke-width] duration-300"
+                variants={{
+                  hidden: reduceMotion ? end : { x2: from.x, y2: from.y },
+                  show: end,
+                }}
+                transition={{ duration: 1.1, delay: 0.3, ease: "easeInOut" }}
+              />
+            );
+          })}
         </svg>
 
-        {/* stars */}
-        {skills.map((skill, i) => (
-          <motion.div
-            key={skill.name}
-            className="group absolute -translate-x-1/2 -translate-y-1/2"
-            style={{ left: `${skill.x}%`, top: `${skill.y}%` }}
-            initial={{ opacity: 0, scale: 0 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{
-              delay: 0.08 * i,
-              type: "spring",
-              stiffness: 240,
-              damping: 16,
-            }}
-          >
+        {skills.map((skill, i) => {
+          const isActive = skill === active;
+          return (
             <motion.div
-              whileHover={{ scale: 1.45 }}
-              transition={{ type: "spring", stiffness: 300, damping: 14 }}
-              className={`mx-auto rounded-full ${categoryGlow[skill.category]} animate-twinkle motion-reduce:animate-none`}
-              style={{
-                width: skill.size,
-                height: skill.size,
-                backgroundColor: categoryColor[skill.category],
-              }}
-            />
-            <p className="mt-2 text-center font-telemetry text-[0.65rem] tracking-wider whitespace-nowrap text-stardust/60 transition group-hover:text-white">
-              {skill.name}
-            </p>
-          </motion.div>
-        ))}
-      </div>
+              key={skill.name}
+              className="absolute"
+              style={{ left: `${skill.x}%`, top: `${skill.y}%` }}
+              variants={{ hidden: { opacity: 0, scale: 0 }, show: { opacity: 1, scale: 1 } }}
+              transition={{ delay: 0.03 * i, type: "spring", stiffness: 240, damping: 18 }}
+            >
+              {/* centred on the star itself, so the lines meet it */}
+              <button
+                type="button"
+                aria-pressed={isActive}
+                onPointerEnter={() => setActive(skill)}
+                onFocus={() => setActive(skill)}
+                onClick={() => setActive(skill)}
+                className="group absolute flex -translate-x-1/2 -translate-y-5 cursor-pointer flex-col items-center rounded-lg px-2 pb-1 focus-visible:outline-2 focus-visible:outline-sun"
+              >
+                <span className="grid h-10 w-10 place-items-center">
+                  <span
+                    className="rounded-full transition duration-300 group-hover:scale-125"
+                    style={{
+                      width: skill.size,
+                      height: skill.size,
+                      backgroundColor: FIELD_COLOR[skill.category],
+                      boxShadow: `0 0 ${isActive ? 34 : 14}px ${isActive ? 6 : 1}px color-mix(in srgb, ${FIELD_COLOR[skill.category]} 60%, transparent)`,
+                      transform: isActive ? "scale(1.45)" : undefined,
+                    }}
+                  />
+                </span>
+                <span
+                  className={`-mt-1 text-[0.95rem] leading-tight whitespace-nowrap transition [text-shadow:0_0_4px_#140d09,0_0_8px_#140d09] ${
+                    isActive
+                      ? "font-semibold text-white"
+                      : near.has(skill)
+                        ? "text-white"
+                        : "text-stardust/75 group-hover:text-white"
+                  }`}
+                >
+                  {skill.name}
+                </span>
+              </button>
+            </motion.div>
+          );
+        })}
+      </motion.div>
 
-      {/* legend */}
-      <div className="mt-10 flex flex-wrap items-center justify-center gap-6 px-6">
-        {LEGEND.map(({ label, category }) => (
-          <span
-            key={category}
-            className="flex items-center gap-2 text-xs text-stardust/60"
+      <div className="border-t border-white/8 bg-black/20 px-7 py-5">
+        <SkillDetails skill={active} />
+      </div>
+    </div>
+  );
+}
+
+/** The skills: a map of the main ones and the full list by field. */
+export default function SkillsConstellation() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  useBentoReveal(gridRef);
+
+  return (
+    <section
+      id="skills"
+      aria-labelledby="skills-title"
+      className="mx-auto max-w-[1640px] px-3 py-16 md:px-5 md:py-24"
+    >
+      <BentoHeading
+        id="skills-title"
+        title="Skills"
+        text={
+          <>
+            The technologies I navigate by.{" "}
+            <span className="hidden md:inline">
+              Pick a star to see where I used it.
+            </span>
+          </>
+        }
+      />
+
+      <div
+        ref={gridRef}
+        className="mt-10 grid grid-cols-1 gap-3 md:mt-14 md:grid-cols-2 lg:grid-cols-12"
+      >
+        {/* on phones the names would collide, and the lists say it all */}
+        <BentoTile
+          tilt={0}
+          className="hidden md:col-span-2 md:block lg:col-span-8 lg:row-span-3"
+        >
+          <SkillMap />
+        </BentoTile>
+
+        {skillGroups.map((group) => (
+          <BentoTile
+            key={group.title}
+            tilt={2}
+            className={`lg:col-span-4 ${group.category === "tools" ? "md:col-span-2" : ""}`}
           >
-            <span
-              className="h-2.5 w-2.5 rounded-full"
-              style={{ backgroundColor: categoryColor[category] }}
-            />
-            {label}
-          </span>
+            <div
+              className="h-full p-6"
+              style={{
+                background: `radial-gradient(90% 90% at 100% 0%, color-mix(in srgb, ${FIELD_COLOR[group.category]} 20%, transparent), transparent 75%)`,
+              }}
+            >
+              <h3
+                className="font-display text-lg font-semibold"
+                style={{ color: FIELD_COLOR[group.category] }}
+              >
+                {group.title}
+              </h3>
+              <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-stardust/90">
+                {group.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </BentoTile>
         ))}
       </div>
     </section>

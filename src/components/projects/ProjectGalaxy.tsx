@@ -1,14 +1,15 @@
 "use client";
 
-import { Fragment, useRef, type CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { motion, type Variants } from "framer-motion";
-import { gsap, useGSAP } from "@/lib/gsap";
 import { galaxies, galaxyHref } from "@/data/galaxies";
 import type { ProjectGalaxy as Galaxy } from "@/lib/types";
 import BentoTile from "@/components/bento/BentoTile";
+import { useBentoReveal } from "@/components/bento/useBentoReveal";
 import { constellations } from "@/components/timeline/constellations";
+import BreakableName from "@/components/ui/BreakableName";
 import WarpLink from "@/components/ui/WarpLink";
 
 const GalaxySpiral = dynamic(() => import("./GalaxySpiral"), { ssr: false });
@@ -23,16 +24,6 @@ const item: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } },
 };
 
-/** Lets names like HandTrackingProjects wrap between their words. */
-function BreakableName({ name }: { name: string }) {
-  return name.split(/(?<=-)|(?<=[a-z])(?=[A-Z])/).map((part, i) => (
-    <Fragment key={i}>
-      {i > 0 && <wbr />}
-      {part}
-    </Fragment>
-  ));
-}
-
 /** One project's galaxy: its spiral of stars, then the details as a bento. */
 export default function ProjectGalaxy({ galaxy }: { galaxy: Galaxy }) {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -43,53 +34,7 @@ export default function ProjectGalaxy({ galaxy }: { galaxy: Galaxy }) {
   const next = galaxies[(index + 1) % galaxies.length];
   const NextConstellation = constellations[next.constellation];
 
-  useGSAP(
-    () => {
-      gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-        const grid = gridRef.current;
-        if (!grid) return;
-        const gridBox = grid.getBoundingClientRect();
-
-        gsap.utils.toArray<HTMLElement>("[data-bento]", grid).forEach((tile) => {
-          const box = tile.getBoundingClientRect();
-          // Tiles fan out from the middle of the grid.
-          const x =
-            (gridBox.left + gridBox.width / 2 - (box.left + box.width / 2)) * 0.45;
-          gsap.from(tile, {
-            x,
-            y: 70,
-            scale: 0.8,
-            autoAlpha: 0,
-            duration: 0.9,
-            ease: "back.out(1.15)",
-            scrollTrigger: { trigger: tile, start: "top 90%", once: true },
-          });
-        });
-
-        gsap.utils
-          .toArray<SVGGeometryElement>("[data-draw] .c-line", grid)
-          .forEach((line, i) => {
-            const length = line.getTotalLength();
-            gsap.fromTo(
-              line,
-              { strokeDasharray: length, strokeDashoffset: length },
-              {
-                strokeDashoffset: 0,
-                duration: 1.3,
-                delay: 0.35 + i * 0.07,
-                ease: "power2.inOut",
-                scrollTrigger: {
-                  trigger: line.closest("[data-draw]"),
-                  start: "top 80%",
-                  once: true,
-                },
-              },
-            );
-          });
-      });
-    },
-    { scope: gridRef },
-  );
+  useBentoReveal(gridRef);
 
   return (
     <div className="relative" style={{ "--tint": galaxy.tint } as CSSProperties}>

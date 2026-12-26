@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { gsap } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { makeStreaks, drawWarp } from "@/lib/warp";
 import { useExperience } from "@/components/providers/ExperienceProvider";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -27,6 +27,9 @@ export default function Preloader() {
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
+      // The scrollbar is back and the page a bit narrower: measure the pinned
+      // chapters again, or they sit a few pixels off the journey's line.
+      ScrollTrigger.refresh();
     };
   }, [done]);
 

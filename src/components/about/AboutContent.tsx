@@ -2,76 +2,89 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { motion, type Variants } from "framer-motion";
-import { gsap, useGSAP } from "@/lib/gsap";
 import { about } from "@/data/about";
 import { site } from "@/data/site";
-import { palette } from "@/lib/palette";
+import BentoHeading from "@/components/bento/BentoHeading";
+import BentoTile from "@/components/bento/BentoTile";
+import { Arrow, coverLink } from "@/components/bento/tileLink";
+import { useBentoReveal } from "@/components/bento/useBentoReveal";
+import { constellations } from "@/components/timeline/constellations";
 import WarpLink from "@/components/ui/WarpLink";
-import SectionHeading from "@/components/ui/SectionHeading";
 
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } },
-};
+const tileTitle = "font-display text-base font-semibold text-white";
+const wrapper = "mx-auto max-w-[1640px] px-3 md:px-5";
 
-const item: Variants = {
-  hidden: { opacity: 0, y: 26 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, ease: "easeOut" },
-  },
-};
-
-const accentCard = {
-  denim: "border-denim/30 hover:border-denim/60",
-  coral: "border-coral/30 hover:border-coral/60",
-  sun: "border-sun/30 hover:border-sun/60",
-} as const;
-
-const accentTitle = {
-  denim: "text-denim",
-  coral: "text-coral",
-  sun: "text-sun",
-} as const;
-
-export default function AboutContent() {
-  const portraitRef = useRef<HTMLDivElement>(null);
-
-  // Subtle scroll parallax on the portrait — it floats against the stars.
-  useGSAP(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.fromTo(
-        portraitRef.current,
-        { y: -20 },
-        {
-          y: 30,
-          ease: "none",
-          scrollTrigger: {
-            trigger: portraitRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.8,
-          },
-        },
-      );
-    });
-  }, []);
+function StrengthTile({ strength }: { strength: (typeof about.strengths)[number] }) {
+  const { title, text, picture, link } = strength;
+  const Constellation =
+    "constellation" in picture ? constellations[picture.constellation] : null;
 
   return (
-    <div className="relative px-6 py-24 md:py-28">
-      {/* return route */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-        className="mx-auto mb-14 w-full max-w-5xl"
+    <div className="group flex h-full flex-col">
+      <div
+        data-draw={Constellation ? "" : undefined}
+        className="relative h-52 shrink-0 overflow-hidden"
+        style={
+          "tint" in picture
+            ? {
+                background: `radial-gradient(75% 85% at 50% 50%, color-mix(in srgb, ${picture.tint} 30%, transparent), transparent 75%)`,
+              }
+            : undefined
+        }
       >
+        {Constellation && (
+          <Constellation
+            aria-hidden="true"
+            className="absolute inset-0 m-auto h-full max-w-full py-3"
+          />
+        )}
+        {"src" in picture && (
+          <Image
+            src={picture.src}
+            alt={picture.alt}
+            fill
+            sizes="(min-width: 1024px) 540px, (min-width: 768px) 50vw, 96vw"
+            className="object-cover"
+            style={{ objectPosition: picture.position ?? "50% 0%" }}
+          />
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        <h3 className="font-display text-xl leading-tight font-bold text-white">{title}</h3>
+        <p className="mt-3 leading-relaxed text-pretty text-stardust/85">{text}</p>
+        {link && (
+          <p className="mt-auto pt-4">
+            <WarpLink
+              href={link.href}
+              intensity="far"
+              dive={{}}
+              className={`font-semibold text-white ${coverLink}`}
+            >
+              {link.label} <Arrow />
+            </WarpLink>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function AboutContent() {
+  const introRef = useRef<HTMLDivElement>(null);
+  const strengthsRef = useRef<HTMLDivElement>(null);
+  const factsRef = useRef<HTMLDivElement>(null);
+  useBentoReveal(introRef);
+  useBentoReveal(strengthsRef);
+  useBentoReveal(factsRef);
+
+  const [lead, ...bio] = about.bio;
+
+  return (
+    <div className="py-8 md:py-10">
+      <div className={wrapper}>
         <WarpLink
           href="/"
-          className="group inline-flex items-center gap-2 font-telemetry text-xs tracking-[0.25em] text-stardust/60 uppercase transition hover:text-sun"
+          className="group mb-8 inline-flex min-h-10 items-center gap-2 px-2 text-stardust/75 transition hover:text-white md:px-3"
         >
           <span
             aria-hidden="true"
@@ -81,171 +94,138 @@ export default function AboutContent() {
           </span>
           Home galaxy
         </WarpLink>
-      </motion.div>
+        <BentoHeading as="h1" title={about.title} text={about.intro} />
 
-      <SectionHeading
-        eyebrow={about.eyebrow}
-        title={about.title}
-        sub={about.intro}
-      />
-
-      {/* portrait + bio */}
-      <motion.div
-        variants={container}
-        initial="hidden"
-        animate="show"
-        className="mx-auto mt-20 grid w-full max-w-5xl items-center gap-14 md:grid-cols-[minmax(0,340px)_1fr] md:gap-20"
-      >
-        <motion.div variants={item} className="relative mx-auto w-60 md:w-full md:max-w-[300px]">
-          <div ref={portraitRef} className="relative aspect-square">
-            {/* orbit ring with a satellite star */}
-            <div
-              className="absolute -inset-7 rounded-full border border-dashed border-sun/25 animate-[spin_45s_linear_infinite] motion-reduce:animate-none"
-              aria-hidden="true"
-            >
-              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-sun glow-sun" />
-            </div>
-            <div
-              className="absolute -inset-12 rounded-full opacity-20 blur-3xl"
-              style={{
-                background: `radial-gradient(circle, ${palette.coral} 0%, ${palette.denim} 60%, transparent 75%)`,
-              }}
-              aria-hidden="true"
-            />
+        {/* portrait, story and the quick facts */}
+        <div
+          ref={introRef}
+          className="mt-10 grid grid-cols-1 gap-3 md:mt-14 md:grid-cols-6 lg:grid-cols-12"
+        >
+          <BentoTile
+            tilt={4}
+            className="aspect-4/5 md:col-span-3 md:aspect-auto md:min-h-104 lg:col-span-4 lg:row-span-2"
+          >
             <Image
               src={site.portrait}
               alt={`Portrait of ${site.name}`}
-              width={600}
-              height={800}
-              sizes="300px"
-              className="relative h-full w-full rounded-full border-2 border-void-line object-cover object-[50%_28%]"
+              fill
+              priority
+              sizes="(min-width: 1024px) 540px, (min-width: 768px) 50vw, 96vw"
+              className="object-cover object-[50%_40%]"
             />
-          </div>
-        </motion.div>
-
-        <div className="space-y-5">
-          {about.bio.map((paragraph, i) => (
-            <motion.p
-              key={i}
-              variants={item}
-              className="leading-relaxed text-stardust/85 md:text-lg"
-            >
-              {paragraph}
-            </motion.p>
-          ))}
-        </div>
-      </motion.div>
-
-      {/* focus areas */}
-      <div className="mx-auto mt-28 w-full max-w-5xl">
-        <SectionHeading
-          eyebrow="Specialization"
-          title="What I Work With"
-        />
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
-          {about.focus.map((focus, i) => (
-            <motion.article
-              key={focus.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.6, ease: "easeOut", delay: i * 0.12 }}
-              className={`card-cosmic rounded-2xl border p-6 backdrop-blur-md transition ${accentCard[focus.accent]}`}
-            >
-              <h3
-                className={`font-display text-xl font-bold ${accentTitle[focus.accent]}`}
-              >
-                {focus.title}
-              </h3>
-              <p className="mt-3 leading-relaxed text-stardust/85">
-                {focus.text}
+          </BentoTile>
+          <BentoTile
+            tilt={1.5}
+            className="md:col-span-6 md:row-start-2 lg:col-span-8 lg:row-start-auto"
+          >
+            <div className="space-y-4 p-6 md:p-8">
+              <p className="max-w-[34ch] font-display text-xl leading-snug font-semibold text-white md:text-2xl">
+                {lead}
               </p>
-            </motion.article>
-          ))}
+              {bio.map((paragraph) => (
+                <p
+                  key={paragraph}
+                  className="max-w-[68ch] leading-relaxed text-pretty text-stardust/85 md:text-lg"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </BentoTile>
+          <div className="grid gap-3 md:col-span-3 lg:col-span-8 lg:grid-cols-2">
+            <BentoTile tilt={3}>
+              <div className="p-6">
+                <h2 className={tileTitle}>Interests</h2>
+                <ul className="mt-3 space-y-1.5 text-stardust/85">
+                  {about.interests.map((interest) => (
+                    <li key={interest}>{interest}</li>
+                  ))}
+                </ul>
+              </div>
+            </BentoTile>
+            <BentoTile tilt={3}>
+              <div className="p-6">
+                <h2 className={tileTitle}>Languages</h2>
+                <dl className="mt-3 space-y-1.5">
+                  {about.languages.map((language) => (
+                    <div key={language.name}>
+                      <dt className="inline font-semibold text-sun">{language.name}</dt>{" "}
+                      <dd className="inline text-stardust/85">{language.level}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </BentoTile>
+          </div>
         </div>
       </div>
 
-      {/* professional record */}
-      <div className="mx-auto mt-28 w-full max-w-5xl">
-        <SectionHeading
-          eyebrow={about.professional.eyebrow}
-          title={about.professional.title}
-          sub={about.professional.intro}
-        />
-        <div className="mt-12 space-y-6">
-          {about.professional.groups.map((group, gi) => (
-            <motion.section
-              key={group.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, ease: "easeOut", delay: gi * 0.08 }}
-              className={`card-cosmic rounded-2xl border p-6 backdrop-blur-md md:p-8 ${accentCard[group.accent]}`}
-            >
-              <h3
-                className={`font-display text-lg font-bold md:text-xl ${accentTitle[group.accent]}`}
-              >
-                {group.title}
-              </h3>
-              <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-                {group.items.map((item) => (
-                  <div key={item.name}>
-                    <dt className="font-semibold text-white">{item.name}</dt>
-                    <dd className="mt-1 text-sm leading-relaxed text-stardust/75">
-                      {item.detail}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </motion.section>
+      <section aria-labelledby="strengths-title" className={`${wrapper} mt-20 md:mt-28`}>
+        <BentoHeading id="strengths-title" title="What I bring" />
+        <div
+          ref={strengthsRef}
+          className="mt-8 grid grid-cols-1 gap-3 md:mt-12 md:grid-cols-2 lg:grid-cols-3"
+        >
+          {about.strengths.map((strength) => (
+            <BentoTile key={strength.title} tilt={3}>
+              <StrengthTile strength={strength} />
+            </BentoTile>
           ))}
+        </div>
+      </section>
 
-          {/* working style */}
-          <motion.section
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="card-cosmic rounded-2xl border border-denim/15 p-6 backdrop-blur-md md:p-8"
-          >
-            <h3 className="font-telemetry text-xs tracking-[0.3em] text-sun uppercase">
-              How I work
-            </h3>
-            <ul className="mt-5 space-y-4">
-              {about.professional.workingStyle.map((line) => (
-                <li key={line} className="flex gap-3 leading-relaxed text-stardust/85">
-                  <span aria-hidden="true" className="text-sun">
-                    ✦
-                  </span>
-                  {line}
+      <section
+        aria-labelledby="certificates-title"
+        className={`${wrapper} mt-20 md:mt-28`}
+      >
+        <BentoHeading id="certificates-title" title="Certificates" />
+        <div
+          ref={factsRef}
+          className="mt-8 grid grid-cols-1 gap-3 md:mt-12 lg:grid-cols-12"
+        >
+          <BentoTile tilt={1} className="lg:col-span-8">
+            <ul className="divide-y divide-white/8 px-6 py-3 md:px-8">
+              {about.certificates.map((certificate) => (
+                <li
+                  key={certificate.name}
+                  className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[1fr_auto]"
+                >
+                  <div>
+                    <p className="font-semibold text-white md:text-lg">{certificate.name}</p>
+                    <p className="text-stardust/75">{certificate.from}</p>
+                  </div>
+                  <p className="text-sun">{certificate.date}</p>
                 </li>
               ))}
             </ul>
-          </motion.section>
+          </BentoTile>
+          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
+            <BentoTile tilt={4} tileClassName="bg-coral! bg-none!">
+              <a
+                href={`mailto:${site.email}`}
+                aria-label={`Contact me at ${site.email}`}
+                className="group flex h-full min-h-40 flex-col justify-between p-6 text-void outline-offset-[-6px] outline-void"
+              >
+                <Arrow className="self-end text-2xl leading-none" />
+                <span className="font-display text-2xl leading-tight font-bold">
+                  Contact me
+                </span>
+              </a>
+            </BentoTile>
+            <BentoTile tilt={4}>
+              <WarpLink
+                href="/#journey"
+                className="group flex h-full min-h-40 flex-col justify-between p-6 text-white outline-offset-[-6px] outline-sun"
+              >
+                <Arrow className="self-end text-2xl leading-none text-coral" />
+                <span className="font-display text-2xl leading-tight font-bold">
+                  See the journey
+                </span>
+              </WarpLink>
+            </BentoTile>
+          </div>
         </div>
-      </div>
-
-      {/* closing CTA */}
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.6 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-        className="mx-auto mt-28 flex w-full max-w-5xl flex-wrap items-center justify-center gap-4"
-      >
-        <a
-          href={`mailto:${site.email}`}
-          className="rounded-full bg-coral px-7 py-3 font-display text-sm font-semibold text-void transition hover:brightness-110 hover:glow-coral"
-        >
-          Send a Transmission
-        </a>
-        <WarpLink
-          href="/#journey"
-          className="rounded-full border border-denim/50 px-7 py-3 font-display text-sm font-semibold text-denim transition hover:border-denim hover:glow-denim"
-        >
-          Return to the Journey
-        </WarpLink>
-      </motion.div>
+      </section>
     </div>
   );
 }

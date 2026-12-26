@@ -18,7 +18,6 @@ export interface ProjectEntry {
   tech: string[];
   github: string;
   constellation: ConstellationId;
-  accent: Accent;
   /** Optional competition/award note shown quietly on the card. */
   award?: string;
 }
@@ -64,43 +63,30 @@ export interface MilestoneEntry {
   id: string;
   title: string;
   org: string;
-  location?: string;
   period: string;
   description: string;
-  status?: string;
+  /** Marks the job held today; its card stands out. */
+  current?: boolean;
+  /** Things made along the way, fanned out next to the card. */
+  images?: { src: string; alt: string }[];
+  link?: { href: string; label: string };
 }
 
 export interface AchievementEntry {
   kind: "achievement";
   id: string;
   title: string;
-  /** e.g. "2nd place" — rendered as a small chip, stated not shouted. */
+  /** Shorter name for the start screen. */
+  short: string;
+  /** e.g. "2nd place" */
   placement: string;
   period: string;
   description: string;
   repo?: string;
-  photo?: Omit<Shot, "alt">;
+  photo?: { src: string; alt: string; position?: string };
 }
 
-export interface GatewayEntry {
-  kind: "gateway";
-  id: string;
-  title: string;
-  period: string;
-  description: string;
-  /** Short chips, e.g. ["Posters", "Invitations", "Certificates"]. */
-  highlights?: string[];
-  /** Internal route the portal jumps to. */
-  href: string;
-  /** CTA label, e.g. "Warp to the Design Galaxy". */
-  cta: string;
-}
-
-export type TimelineEntry =
-  | ProjectEntry
-  | MilestoneEntry
-  | AchievementEntry
-  | GatewayEntry;
+export type TimelineEntry = ProjectEntry | MilestoneEntry | AchievementEntry;
 
 /* ── Design Galaxy ────────────────────────────────────── */
 
@@ -150,14 +136,28 @@ export interface DesignNewspaper extends DesignBase {
 
 export type DesignItem = DesignSingle | DesignCollection | DesignNewspaper;
 
+export type SkillCategory = "web" | "ai" | "tools";
+
+/** One star on the skills map. */
 export interface Skill {
   name: string;
-  category: "web" | "ai" | "tools";
-  /** Position within the constellation map, in percent of the container. */
+  category: SkillCategory;
+  /** Position on the map, in percent of the container. */
   x: number;
   y: number;
   /** Star size in px. */
   size: number;
   /** Names of skills this star is visually linked to. */
   links?: string[];
+  /** Ids of the project galaxies it was used in. */
+  usedIn?: string[];
+  /** Where else it was used. */
+  note?: string;
+}
+
+/** The full list for one field, including what is not on the map. */
+export interface SkillGroup {
+  title: string;
+  category: SkillCategory;
+  items: string[];
 }

@@ -1,54 +1,34 @@
-"use client";
-
-import { useRef } from "react";
 import { timeline } from "@/data/timeline";
-import SectionHeading from "@/components/ui/SectionHeading";
-import TimelinePath from "./TimelinePath";
+import BentoHeading from "@/components/bento/BentoHeading";
 import ProjectChapter from "./ProjectChapter";
-import MilestoneNode from "./MilestoneNode";
-import AchievementNode from "./AchievementNode";
-import GatewayNode from "./GatewayNode";
+import TimelinePath from "./TimelinePath";
+import Waypoint from "./Waypoint";
 
-/**
- * The unified cosmic journey: education → internship → junior developer,
- * with the six project constellations interleaved chronologically.
- */
+/** School, jobs, awards and projects, one after another along a line of light. */
 export default function CosmicTimeline() {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // Alternate project chapters left/right as the river flows.
-  let projectIndex = 0;
-
   return (
-    <div id="journey" className="relative py-24">
-      <SectionHeading
-        eyebrow="Mission log"
-        title="The Journey"
-        sub="Scroll through the waypoints — every constellation is a project, every flare a milestone."
-      />
+    <section id="journey" aria-labelledby="journey-title" className="pt-24 pb-12 md:pt-32">
+      <div className="mx-auto max-w-[1640px] px-3 md:px-5">
+        <BentoHeading
+          id="journey-title"
+          title="The Journey"
+          text="Follow the line: school, work, awards, and a constellation for every project."
+        />
+      </div>
 
-      {/* The river only spans the entries, so it never crosses the heading. */}
-      <div ref={containerRef} className="relative mt-16">
-        <TimelinePath containerRef={containerRef} />
-
-        <div className="relative space-y-16 md:space-y-24">
-          {timeline.map((entry) =>
+      {/* the line only spans the entries, so it never crosses the heading */}
+      <div className="relative mt-14 md:mt-20">
+        <TimelinePath />
+        <div className="relative space-y-20 py-6 md:space-y-32 md:py-16">
+          {timeline.map((entry, i) =>
             entry.kind === "project" ? (
-              <ProjectChapter
-                key={entry.id}
-                project={entry}
-                flip={projectIndex++ % 2 === 1}
-              />
-            ) : entry.kind === "achievement" ? (
-              <AchievementNode key={entry.id} achievement={entry} />
-            ) : entry.kind === "gateway" ? (
-              <GatewayNode key={entry.id} gateway={entry} />
+              <ProjectChapter key={entry.id} project={entry} flip={i % 2 === 1} />
             ) : (
-              <MilestoneNode key={entry.id} milestone={entry} />
+              <Waypoint key={entry.id} entry={entry} flip={i % 2 === 1} />
             ),
           )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

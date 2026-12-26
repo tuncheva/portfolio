@@ -8,8 +8,8 @@ junior developer, with every project as a constellation waypoint.
 
 - **Next.js** (App Router) + **TypeScript**
 - **Tailwind CSS v4** (palette defined in `src/app/globals.css` under `@theme`)
-- **GSAP + ScrollTrigger** — pinned project chapters, constellation line-drawing, timeline river
-- **Framer Motion** — hero, milestones, skills map, contact micro-interactions
+- **GSAP + ScrollTrigger** — pinned project chapters, constellation line-drawing, timeline river, tiles that unfold on scroll
+- **Framer Motion** — section headings, skills map, design viewers
 - **React Three Fiber** — GPU starfield with scroll parallax (2D canvas fallback when WebGL is unavailable)
 
 ## Run it
@@ -27,7 +27,7 @@ pnpm dev
 | Timeline & projects      | `src/data/timeline.ts`                       |
 | Project galaxies (`/projects/<id>`) | `src/data/galaxies.ts` — text, colour, spiral shape, screenshots |
 | Skills map               | `src/data/skills.ts`                         |
-| About page (bio, photo, passions) | `src/data/about.ts` + `src/data/site.ts` (`portrait`) |
+| About page (bio, strengths, certificates) | `src/data/about.ts` + `src/data/site.ts` (`portrait`) |
 | Colors                   | `src/app/globals.css` (`@theme` block)       |
 | Constellation drawings   | `src/components/timeline/constellations/`    |
 

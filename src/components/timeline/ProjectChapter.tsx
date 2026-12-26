@@ -1,40 +1,32 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
-import type { Accent, ProjectEntry } from "@/lib/types";
-import { palette } from "@/lib/palette";
 import { galaxyHref, getGalaxy } from "@/data/galaxies";
+import { gsap, useGSAP } from "@/lib/gsap";
+import type { ProjectEntry } from "@/lib/types";
+import BentoTile from "@/components/bento/BentoTile";
+import { Arrow } from "@/components/bento/tileLink";
+import BreakableName from "@/components/ui/BreakableName";
 import WarpLink from "@/components/ui/WarpLink";
 import { constellations } from "./constellations";
-
-const accentChip: Record<Accent, string> = {
-  coral: "border-coral/30 bg-coral/10 text-coral",
-  denim: "border-denim/30 bg-denim/10 text-denim",
-  sun: "border-sun/30 bg-sun/10 text-sun",
-};
-
-const accentGlow: Record<Accent, string> = {
-  coral: palette.coral,
-  denim: palette.denim,
-  sun: palette.sun,
-};
-
-interface Props {
-  project: ProjectEntry;
-  /** Mirror the layout so chapters alternate sides. */
-  flip: boolean;
-}
+import LineNode from "./LineNode";
 
 /**
- * A pinned mini-scene: the viewport locks for ~one screen of scroll while
+ * A pinned mini-scene: the viewport locks for about one screen of scroll while
  * the constellation draws itself, its stars flare, and the project card
  * assembles piece by piece — then the pin releases.
  */
-export default function ProjectChapter({ project, flip }: Props) {
+export default function ProjectChapter({
+  project,
+  flip,
+}: {
+  project: ProjectEntry;
+  /** Mirror the layout so the journey alternates sides. */
+  flip: boolean;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const Constellation = constellations[project.constellation];
-  const galaxy = getGalaxy(project.id);
+  const tint = getGalaxy(project.id)?.tint ?? "var(--color-coral)";
 
   useGSAP(
     () => {
@@ -43,122 +35,81 @@ export default function ProjectChapter({ project, flip }: Props) {
 
       const lines = gsap.utils.toArray<SVGGeometryElement>(".c-line", section);
       const stars = gsap.utils.toArray<SVGCircleElement>(".c-star", section);
+      const card = section.querySelector("[data-card]");
       const cardEls = gsap.utils.toArray<HTMLElement>("[data-card-el]", section);
+      const node = section.querySelector("[data-node]");
 
-      const mm = gsap.matchMedia();
-
-      mm.add(
+      gsap.matchMedia().add(
         {
-          full: "(prefers-reduced-motion: no-preference)",
-          desktop: "(min-width: 768px)",
+          desktop: "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+          mobile: "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
         },
         (context) => {
-          const { full, desktop } = context.conditions as {
-            full: boolean;
-            desktop: boolean;
-          };
+          const { desktop } = context.conditions as { desktop: boolean };
 
-          if (!full) {
-            // Reduced motion: constellation fully drawn, one gentle fade.
-            gsap.from(section, {
-              autoAlpha: 0,
-              duration: 0.6,
-              scrollTrigger: {
-                trigger: section,
-                start: "top 80%",
-                toggleActions: "play none none none",
-              },
-            });
-            return;
-          }
-
-          // Prepare: lines undrawn, stars collapsed, card hidden.
-          lines.forEach((el) => {
-            const len = el.getTotalLength();
-            gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+          lines.forEach((line) => {
+            const length = line.getTotalLength();
+            gsap.set(line, { strokeDasharray: length, strokeDashoffset: length });
           });
           gsap.set(stars, { scale: 0, autoAlpha: 0, transformOrigin: "50% 50%" });
-          gsap.set(cardEls, { autoAlpha: 0, y: 40 });
+          gsap.set(card, { autoAlpha: 0, y: 40 });
+          gsap.set(cardEls, { autoAlpha: 0, y: 28 });
 
           if (desktop) {
-            // Pinned mini-scene, scrubbed by scroll.
-            const tl = gsap.timeline({
-              defaults: { ease: "none" },
-              scrollTrigger: {
-                trigger: section,
-                start: "top top",
-                end: "+=120%",
-                pin: true,
-                scrub: 0.6,
-                anticipatePin: 1,
-              },
-            });
-
-            tl.to(lines, { strokeDashoffset: 0, stagger: 0.08, duration: 0.55 }, 0)
+            // The scene is scrubbed by the scroll while the section is pinned.
+            gsap
+              .timeline({
+                defaults: { ease: "none" },
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top top",
+                  end: "+=120%",
+                  pin: true,
+                  scrub: 0.6,
+                  anticipatePin: 1,
+                },
+              })
+              .from(node, { scale: 0, duration: 0.12, ease: "back.out(3)" }, 0)
+              .to(lines, { strokeDashoffset: 0, stagger: 0.08, duration: 0.55 }, 0)
               .to(
                 stars,
-                {
-                  scale: 1,
-                  autoAlpha: 1,
-                  stagger: 0.03,
-                  duration: 0.3,
-                  ease: "back.out(2.5)",
-                },
+                { scale: 1, autoAlpha: 1, stagger: 0.03, duration: 0.3, ease: "back.out(2.5)" },
                 0.15,
               )
+              .to(card, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.35)
               .to(
                 cardEls,
-                {
-                  autoAlpha: 1,
-                  y: 0,
-                  stagger: 0.07,
-                  duration: 0.35,
-                  ease: "power2.out",
-                },
-                0.4,
+                { autoAlpha: 1, y: 0, stagger: 0.07, duration: 0.35, ease: "power2.out" },
+                0.45,
               )
               // hold the finished scene briefly before the pin releases
               .to({}, { duration: 0.25 });
-          } else {
-            // Small screens: stacked content can outgrow the viewport, so no
-            // pin — the scene plays itself once as it scrolls into view.
-            const tl = gsap.timeline({
-              scrollTrigger: {
-                trigger: section,
-                start: "top 70%",
-                toggleActions: "play none none none",
-              },
-            });
-
-            tl.to(lines, {
-                strokeDashoffset: 0,
-                stagger: 0.09,
-                duration: 0.9,
-                ease: "power1.inOut",
-              })
-              .to(
-                stars,
-                {
-                  scale: 1,
-                  autoAlpha: 1,
-                  stagger: 0.04,
-                  duration: 0.45,
-                  ease: "back.out(2.5)",
-                },
-                0.35,
-              )
-              .to(
-                cardEls,
-                {
-                  autoAlpha: 1,
-                  y: 0,
-                  stagger: 0.09,
-                  duration: 0.5,
-                  ease: "power2.out",
-                },
-                0.7,
-              );
+            return;
           }
+
+          // Phones: the stacked scene can outgrow the screen, so there is no
+          // pin; it plays itself once as it scrolls into view.
+          gsap
+            .timeline({
+              scrollTrigger: { trigger: section, start: "top 70%", once: true },
+            })
+            .from(node, { scale: 0, duration: 0.5, ease: "back.out(3)" }, 0)
+            .to(
+              lines,
+              { strokeDashoffset: 0, stagger: 0.09, duration: 0.9, ease: "power1.inOut" },
+              0,
+            )
+            .to(
+              stars,
+              { scale: 1, autoAlpha: 1, stagger: 0.04, duration: 0.45, ease: "back.out(2.5)" },
+              0.35,
+            )
+            .to(card, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.6)
+            .to(
+              cardEls,
+              { autoAlpha: 1, y: 0, stagger: 0.09, duration: 0.5, ease: "power2.out" },
+              0.7,
+            );
         },
       );
     },
@@ -169,89 +120,69 @@ export default function ProjectChapter({ project, flip }: Props) {
     <section
       ref={sectionRef}
       id={project.id}
-      className="relative flex min-h-screen items-center overflow-hidden"
+      className="relative flex items-center overflow-hidden md:min-h-screen"
     >
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-6 py-16 md:grid-cols-2 md:gap-16">
-        {/* Constellation */}
-        <div className={`relative ${flip ? "md:order-2" : ""}`}>
-          <div
-            className="absolute inset-0 mx-auto my-auto h-2/3 w-2/3 rounded-full opacity-20 blur-3xl"
-            style={{
-              background: `radial-gradient(circle, ${accentGlow[project.accent]} 0%, transparent 70%)`,
-            }}
-            aria-hidden="true"
-          />
+      <LineNode color={tint} />
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-4 pr-3 pl-10 md:grid-cols-2 md:gap-24 md:px-6 md:py-16">
+        <div
+          className={flip ? "" : "md:order-2"}
+          style={{
+            background: `radial-gradient(closest-side, color-mix(in srgb, ${tint} 26%, transparent), transparent)`,
+          }}
+        >
           <Constellation
             aria-hidden="true"
-            className="relative mx-auto w-full max-w-[260px] md:max-w-md"
+            className="mx-auto w-full max-w-[250px] md:max-w-md"
           />
         </div>
 
-        {/* Project card */}
-        <div
-          className={`card-cosmic rounded-2xl border border-denim/15 p-6 backdrop-blur-md md:p-9 ${
-            flip ? "md:order-1" : ""
-          }`}
-        >
-          <p
-            data-card-el
-            className={`inline-block rounded-full border px-3 py-1 font-telemetry text-xs tracking-widest uppercase ${accentChip[project.accent]}`}
-          >
-            {project.period}
-          </p>
-          <h3
-            data-card-el
-            className="mt-4 font-display text-2xl font-bold text-white md:text-3xl"
-          >
-            {project.name}
-          </h3>
-          <p data-card-el className="mt-4 leading-relaxed text-stardust/85">
-            {project.description}
-          </p>
-          {project.award && (
-            <p
-              data-card-el
-              className="mt-3 font-telemetry text-xs tracking-wide text-sun/85"
-            >
-              ✦ {project.award}
-            </p>
-          )}
-          <ul data-card-el className="mt-5 flex flex-wrap gap-2">
-            {project.tech.map((t) => (
-              <li
-                key={t}
-                className="rounded-md border border-void-line bg-void/60 px-2.5 py-1 font-telemetry text-xs text-denim"
+        <div data-card className={flip ? "md:order-2" : ""}>
+          <BentoTile tilt={2}>
+            <div className="p-6 md:p-8">
+              <p data-card-el className="text-sm text-stardust/70">
+                {project.period}
+              </p>
+              <h3
+                data-card-el
+                className="mt-2 font-display text-2xl leading-tight font-bold text-white lg:text-3xl"
               >
-                {t}
-              </li>
-            ))}
-          </ul>
-          <div data-card-el className="mt-7 flex flex-wrap items-center gap-3">
-            {galaxy && (
-              <WarpLink
-                href={galaxyHref(project.id)}
-                intensity="far"
-                dive={{ tint: galaxy.tint }}
-                className="group inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-display text-sm font-semibold text-void transition hover:brightness-110 hover:glow-coral"
+                <BreakableName name={project.name} />
+              </h3>
+              <p
+                data-card-el
+                className="mt-4 leading-relaxed text-pretty text-stardust/85"
               >
-                Enter its galaxy
-                <span
-                  aria-hidden="true"
-                  className="transition-transform group-hover:translate-x-1"
+                {project.description}
+              </p>
+              {project.award && (
+                <p data-card-el className="mt-3 font-semibold text-sun">
+                  {project.award}
+                </p>
+              )}
+              <p data-card-el className="mt-4 text-sm text-stardust/70">
+                {project.tech.join(", ")}
+              </p>
+              <div data-card-el className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <WarpLink
+                  href={galaxyHref(project.id)}
+                  intensity="far"
+                  dive={{ tint }}
+                  className="group inline-flex min-h-11 items-center gap-2 rounded-full px-5 font-display text-sm font-semibold text-void transition hover:brightness-110"
+                  style={{ backgroundColor: tint }}
                 >
-                  →
-                </span>
-              </WarpLink>
-            )}
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-denim/50 px-5 py-2.5 font-display text-sm font-semibold text-denim transition hover:border-denim hover:glow-denim"
-            >
-              GitHub
-            </a>
-          </div>
+                  Enter its galaxy <Arrow className="text-void" />
+                </WarpLink>
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex min-h-11 items-center gap-1.5 rounded-sm font-semibold text-white hover:text-sun"
+                >
+                  GitHub <Arrow />
+                </a>
+              </div>
+            </div>
+          </BentoTile>
         </div>
       </div>
     </section>

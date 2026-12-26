@@ -1,52 +1,48 @@
 "use client";
 
-import { useRef, type RefObject } from "react";
+import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 
 /**
- * The glowing river running down the center of the journey.
- * The gradient fill grows with scroll progress through the timeline.
+ * The line of light the journey runs along: in the middle, or at the left edge
+ * on phones. It fills up with the scroll, and a star rides at the end of it.
  */
-export default function TimelinePath({
-  containerRef,
-}: {
-  containerRef: RefObject<HTMLDivElement | null>;
-}) {
+export default function TimelinePath() {
+  const lineRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
+  const starRef = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      if (!containerRef.current || !fillRef.current) return;
-
-      gsap.fromTo(
-        fillRef.current,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          transformOrigin: "top center",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 60%",
-            end: "bottom 85%",
-            scrub: 0.5,
-          },
+  useGSAP(() => {
+    gsap
+      .timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: lineRef.current,
+          start: "top 60%",
+          end: "bottom 60%",
+          scrub: 0.5,
+          // Measured last, once the pinned chapters have added their height.
+          refreshPriority: -1,
         },
-      );
-    },
-    { dependencies: [containerRef] },
-  );
+      })
+      .fromTo(fillRef.current, { scaleY: 0 }, { scaleY: 1 }, 0)
+      .fromTo(starRef.current, { top: "0%" }, { top: "100%" }, 0);
+  }, []);
 
   return (
     <div
-      className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-px -translate-x-1/2 md:block"
+      ref={lineRef}
+      className="pointer-events-none absolute inset-y-0 left-4 w-0.5 -translate-x-1/2 bg-void-line md:left-1/2"
       aria-hidden="true"
     >
-      <div className="absolute inset-0 bg-void-line/60" />
       <div
         ref={fillRef}
-        className="absolute inset-0 bg-gradient-to-b from-denim via-coral to-sun"
-        style={{ boxShadow: "0 0 14px rgba(253, 230, 138, 0.45)" }}
+        className="absolute inset-0 origin-top bg-linear-to-b from-denim via-coral to-sun"
+      />
+      <div
+        ref={starRef}
+        data-line-star
+        className="absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sun glow-sun"
       />
     </div>
   );
