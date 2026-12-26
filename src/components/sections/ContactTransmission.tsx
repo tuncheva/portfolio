@@ -56,14 +56,6 @@ export default function ContactTransmission() {
           GitHub · {site.githubHandle}
         </a>
         <a
-          href={site.workGithub}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-full border border-denim/50 px-6 py-2.5 font-display text-sm font-semibold text-denim transition hover:border-denim hover:glow-denim"
-        >
-          Professional GitHub · {site.workGithubHandle}
-        </a>
-        <a
           href={site.cvPath}
           download
           className="rounded-full border border-coral/50 px-6 py-2.5 font-display text-sm font-semibold text-coral transition hover:border-coral hover:glow-coral"

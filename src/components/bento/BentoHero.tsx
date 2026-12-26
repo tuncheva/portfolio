@@ -37,7 +37,6 @@ const POSTERS = [
 
 const PROFILES = [
   { label: "GitHub", href: site.github },
-  { label: "Work GitHub", href: site.workGithub },
   { label: "LinkedIn", href: site.linkedin },
 ];
 
