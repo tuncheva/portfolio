@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useExperience } from "@/components/providers/ExperienceProvider";
 import WarpLink from "@/components/ui/WarpLink";
 import { site } from "@/data/site";
@@ -42,6 +43,14 @@ const PROFILES = [
 
 const quietLink =
   "rounded-sm text-sm text-stardust/75 transition hover:text-white";
+
+/** next/link rather than <a>: plain hash links leave history entries Next.js
+    can't return to, which breaks the back button. */
+const SECTIONS = [
+  { label: "Journey", href: "#journey" },
+  { label: "Skills", href: "#skills" },
+  { label: "Contact", href: "#contact" },
+];
 
 /** Stretches a heading link over its whole tile. */
 const coverLink =
@@ -86,15 +95,11 @@ export default function BentoHero() {
               aria-label="Main"
               className="hidden justify-end gap-6 md:flex"
             >
-              <a href="#journey" className={quietLink}>
-                Journey
-              </a>
-              <a href="#skills" className={quietLink}>
-                Skills
-              </a>
-              <a href="#contact" className={quietLink}>
-                Contact
-              </a>
+              {SECTIONS.map((section) => (
+                <Link key={section.href} href={section.href} className={quietLink}>
+                  {section.label}
+                </Link>
+              ))}
             </nav>
           </div>
         </BentoTile>
@@ -308,14 +313,14 @@ export default function BentoHero() {
         </BentoTile>
       </div>
 
-      <a
+      <Link
         data-after
         href="#journey"
         className="mt-4 flex items-center gap-2 text-sm text-stardust/65 transition hover:text-sun"
       >
         Or take the long way through the journey
         <span aria-hidden="true">↓</span>
-      </a>
+      </Link>
     </section>
   );
 }

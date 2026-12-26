@@ -82,6 +82,7 @@ export default function GalaxyPicker() {
                 src={shot.src}
                 alt=""
                 fill
+                loading="eager"
                 sizes="(min-width: 1024px) 420px, 92vw"
                 className="object-cover object-left-top"
               />

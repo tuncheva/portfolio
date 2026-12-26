@@ -213,6 +213,7 @@ export default function ProjectGalaxy({ galaxy }: { galaxy: Galaxy }) {
             <Image
               {...firstShot}
               alt={firstShot.alt}
+              loading="eager"
               sizes="(min-width: 1152px) 1112px, 96vw"
               className="h-auto w-full"
             />

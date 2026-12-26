@@ -79,7 +79,7 @@ export default function AboutContent() {
           >
             ←
           </span>
-          Back to the journey
+          Home galaxy
         </WarpLink>
       </motion.div>
 
@@ -240,7 +240,7 @@ export default function AboutContent() {
           Send a Transmission
         </a>
         <WarpLink
-          href="/"
+          href="/#journey"
           className="rounded-full border border-denim/50 px-7 py-3 font-display text-sm font-semibold text-denim transition hover:border-denim hover:glow-denim"
         >
           Return to the Journey

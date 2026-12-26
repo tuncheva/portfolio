@@ -10,7 +10,13 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { gsap } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import {
+  forgetScroll,
+  markTraversal,
+  rememberScroll,
+  returnPosition,
+} from "@/lib/scrollMemory";
 import {
   makeStreaks,
   drawWarp,
@@ -111,6 +117,7 @@ export function WarpTransitionProvider({ children }: { children: ReactNode }) {
   const warpTo = useCallback(
     (href: string, opts?: WarpOptions) => {
       if (href === pathname || phaseRef.current !== "idle") return;
+      rememberScroll(pathname);
       const overlay = overlayRef.current;
       if (!overlay) {
         router.push(href);
@@ -191,6 +198,31 @@ export function WarpTransitionProvider({ children }: { children: ReactNode }) {
     },
     [pathname, reducedMotion, router, draw, reset],
   );
+
+  useEffect(() => {
+    window.addEventListener("popstate", markTraversal);
+    return () => window.removeEventListener("popstate", markTraversal);
+  }, []);
+
+  // Back/forward returns to the spot the visitor left from; a #section in the
+  // address goes to that section. Both need the pinned chapters in place, as
+  // they add several screens to the page's height. Waiting a frame lets the new
+  // page finish mounting (Strict Mode mounts it twice, dropping the pins between).
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const remembered = returnPosition(pathname);
+      const section = document.getElementById(window.location.hash.slice(1));
+      forgetScroll(pathname);
+      if (!remembered && !section) return;
+
+      ScrollTrigger.refresh();
+      const top =
+        remembered ||
+        (section ? section.getBoundingClientRect().top + window.scrollY : 0);
+      window.scrollTo({ top, behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
 
   // Once the route flips, keep the outward streak as the only warp pass
   // and just fade the overlay away instead of replaying the stars in reverse.

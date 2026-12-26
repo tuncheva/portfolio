@@ -3,6 +3,7 @@
 import type { RefObject } from "react";
 import { SplitText } from "gsap/SplitText";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { returnPosition } from "@/lib/scrollMemory";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(SplitText);
@@ -30,6 +31,10 @@ export function useBentoIntro(rootRef: RefObject<HTMLElement | null>, ready: boo
       const flare = root.querySelector<HTMLElement>("[data-flare]");
       const after = gsap.utils.toArray<HTMLElement>("[data-after]", root);
       if (!core || !flare) return;
+
+      // Headed for a section further down (/#journey, or back to where they
+      // left off): don't play the opening scene over it.
+      if (ready && (window.location.hash || returnPosition("/") > 0)) return;
 
       gsap.matchMedia().add(
         {
